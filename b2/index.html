@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html data-enc lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>בניין B2: מהשלד עד הסלון (ניסיון)</title>
+<meta property="og:title" content="מהשלד עד הסלון">
+<meta property="og:description" content="הדמיה להמחשה בלבד">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html { background: #1a1412; color: #fff; font: 400 16px/1.4 Heebo, "Segoe UI", system-ui, sans-serif; overscroll-behavior: none; scrollbar-width: none; }
+#track { height: 1100vh; height: 1100lvh; }
+#c, #tour { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; border: 0; display: block; }
+#c { pointer-events: none; }
+#tour { height: 100%; opacity: 0; visibility: hidden; pointer-events: none; }
+.shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(#1008 0, #1000 26%, #1000 66%, #100a 100%); }
+#cap { position: fixed; inset-inline: 24px; inset-block-start: max(28px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 1px 14px #000a; }
+#cap div { position: absolute; inset-inline: 0; opacity: 0; }
+#cap b { display: block; font-size: clamp(30px, 8.6vw, 46px); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+#cap span { display: block; margin-top: 8px; font-size: 17px; }
+#hint { position: fixed; inset-inline: 0; inset-block-end: calc(max(20px, env(safe-area-inset-bottom)) + 44px); text-align: center; font-weight: 600; font-size: 18px; pointer-events: none; text-shadow: 0 1px 10px #000c; }
+#hint i { display: block; width: 26px; height: 42px; margin: 0 auto 10px; border: 2px solid #fff; border-radius: 14px; }
+#hint i::after { content: ""; display: block; width: 4px; height: 9px; border-radius: 2px; background: #ffb27a; margin: 22px auto 0; animation: up 1.5s infinite; }
+@keyframes up { 60%, 100% { transform: translateY(-16px); opacity: 0; } }
+#note { position: fixed; inset-inline: 0; inset-block-end: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 13px; pointer-events: none; text-shadow: 0 1px 6px #000c; }
+#out { position: fixed; inset-inline-start: 16px; inset-block-start: calc(max(16px, env(safe-area-inset-top)) + 66px); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #ffb27a; color: #2a1a0c; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; display: none; }
+.inside #out { display: block; }
+.inside #note, .inside .shade { display: none; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; background: #1a1412; transition: opacity .5s, visibility .5s; }
+.ready #load { opacity: 0; visibility: hidden; }
+/* במחשב: עמודה בצורת טלפון באמצע המסך */
+@media (min-aspect-ratio: 3/4) { #c, #tour, .shade { inset-inline: calc(50% - 28.125vh) auto; width: 56.25vh; } #cap { inset-inline: calc(50% - 28.125vh + 24px); } #out { inset-inline-start: calc(50% - 28.125vh + 16px); } }
+@media (prefers-reduced-motion: reduce) { #hint i::after { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="בניין B2 נבנה קומה אחרי קומה, ואז המצלמה נכנסת לדירת סטודיו"></canvas>
+<iframe id="tour" title="סיור בדירת הסטודיו" tabindex="-1"></iframe>
+<div class="shade"></div>
+<div id="cap" aria-live="polite">
+  <div data-r="-1,.07"><b>ככה B2 נראה היום</b><span>צילום מאתר הבנייה, נובמבר 2026</span></div>
+  <div data-r=".17,.44" id="floor"><b></b><span>10 קומות מגורים, 160 דירות</span></div>
+  <div data-r=".57,.66"><b>וככה הוא אמור להיראות</b><span>צפי מסירה: תחילת 2028</span></div>
+</div>
+<div id="hint"><i></i>החליקו למעלה</div>
+<p id="note"></p>
+<button id="out">חזרה לבניין</button>
+<div id="track"></div>
+<div id="load">טוען</div>
+<script>window.SEQ=[["s-1",3.6],["s1",6.7],["s3",12.4],["s5",18.2],["s6",21],["s8",26.8],["s10",32.5]];window.HI=[.1968,.4622,.3241,.3242];window.WIN=[.2911,.6227];</script>
+<script>// גרסת ניסיון: מחליקים, הבניין נבנה, והמצלמה נכנסת לסיור הקיים בסטודיו
+(async () => {
+  const $ = (s) => document.querySelector(s), doc = document.documentElement, body = document.body, cv = $('#c'), fr = $('#tour');
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false }); if (!gl) { $('#load').textContent = 'הדפדפן הזה לא תומך בתלת ממד. נסו דפדפן אחר.'; return; }
+  const SEQ = window.SEQ; // שמות תמונות השלד, ולכל אחת גובה הבנייה במטרים
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (p, a, b) => clamp((p - a) / (b - a)), smooth = (x) => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 s; void main(){ s=p*.5+.5; s.y=1.-s.y; gl_Position=vec4(p,0,1); }'));
+  // z = הגובה על חזית הבניין בכל פיקסל, לפי זווית המצלמה של ההדמיה. ככה הקומות נחשפות לפי גובה אמיתי ולא בקו ישר על המסך
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 s; uniform sampler2D A,B,H; uniform vec4 v; uniform vec4 h; uniform float z,f,hm;
+    void main(){ vec2 q=v.xy+(s-.5)*v.zw; vec2 px=vec2(629.+q.x*675.,q.y*1200.); float u=(px.x-800.)/1099., a=(10.8-36.3*u)/(.778+.628*u), b=(36.3*u-10.8)/(.628-.778*u), d=a>0.?36.3+.628*a:36.3+.778*b; float hz=7.77+(800.-px.y)/1099.*d;
+    float k=f<0.?1.-smoothstep(z-.5,z+.5,hz):f; vec3 c=mix(texture2D(A,q).rgb,texture2D(B,q).rgb,k); vec2 hq=(q-h.xy)/h.zw; if(hm>0.){ vec2 e=smoothstep(vec2(0.),vec2(.06),hq)*smoothstep(vec2(0.),vec2(.06),1.-hq); c=mix(c,texture2D(H,hq).rgb,hm*e.x*e.y); } gl_FragColor=vec4(c,1.); }`));
+  gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
+  const U = Object.fromEntries(['A', 'B', 'H', 'v', 'h', 'z', 'f', 'hm'].map((n) => [n, gl.getUniformLocation(pr, n)])); gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform1i(U.H, 2);
+  // בקובץ אחד התמונות בתוך הדף. בקישור הן קבצים מוצפנים, והמפתח מגיע מהכתובת אחרי #k= ולא נשלח לשרת
+  const enc = doc.hasAttribute('data-enc'), key = enc && await (async () => { const m = location.hash.match(/k=([\w-]{22})/); return m ? crypto.subtle.importKey('raw', Uint8Array.from(atob(m[1].replaceAll('-', '+').replaceAll('_', '/') + '=='), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']) : null; })();
+  if (enc && !key) { $('#load').textContent = 'הקישור לא שלם. בקשו ממי ששלח לכם את הקישור המלא.'; return; }
+  const bin = async (id) => { for (let i = 0; ; i++) try { const r = await fetch('img/' + id + '.bin'); if (!r.ok) throw new Error(id + ' ' + r.status); const b = await r.arrayBuffer(); return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); } catch (x) { if (i >= 3) throw x; await new Promise((r) => setTimeout(r, 400 * 2 ** i)); } };
+  const raw = {}, T = {}; if (enc) for (const id of ['site', ...SEQ.map((s) => s[0]), 'done', 'close']) (raw[id] = bin(id)).catch(() => {});
+  const load = async (id) => { const im = new Image(), src = enc ? URL.createObjectURL(new Blob([await raw[id]], { type: 'image/webp' })) : document.getElementById('p-' + id).textContent; im.src = src; await im.decode(); if (enc) URL.revokeObjectURL(src); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x); T[id] = t; };
+  for (const id of ['site', ...SEQ.map((s) => s[0]), 'done', 'close']) await load(id);
+
+  const HI = window.HI, W = window.WIN; // אזור התמונה החדה, ומרכז החלון שנכנסים בו (יחידות 0 עד 1)
+  const caps = [...document.querySelectorAll('#cap div')].map((e) => [e, ...e.dataset.r.split(',').map(Number)]);
+  let w = 0, hgt = 0, cover = [1, 1]; const fit = () => { const d = Math.min(devicePixelRatio, 2); w = cv.clientWidth; hgt = cv.clientHeight; cv.width = w * d; cv.height = hgt * d; gl.viewport(0, 0, cv.width, cv.height); const r = w / hgt / (9 / 16); cover = r > 1 ? [1, 1 / r] : [r, 1]; raf || (raf = requestAnimationFrame(tick)); };
+  let raf = 0, cur = 0, tour = null, asked = false, busy = false, want = null, inside = false;
+  async function openTour() { if (asked) return; asked = true; if (enc) fr.src = '../index.html#k=' + new TextDecoder().decode(await bin('tour')); else fr.srcdoc = document.getElementById('t-tour').textContent.replaceAll('<\\/script', '</script'); const n = setInterval(() => { const x = fr.contentWindow; if (!x?.__tour || !x.document.body.classList.contains('ready')) return; clearInterval(n); const d = x.document, s = d.createElement('style'); s.textContent = 'body>:not(#view){transition:opacity .5s} body.walk>:not(#view):not(script){opacity:0!important}'; d.head.append(s); d.body.classList.add('walk'); const b = d.querySelector('#light'); x.__tour.view('balcony', -1.5, -.05, 'eve').then(() => { b.setAttribute('aria-pressed', 'true'); b.textContent = 'לעבור ליום'; tour = x.__tour; wake(); }); }, 80); }
+  // הליכה פנימה: מרפסת, חלון, סלון. קריאה אחת בכל רגע, והאחרונה מנצחת
+  async function walk(q) { want = q; if (busy || !tour) return; busy = true; while (want !== null) { const t = want; want = null; const y = mix(-1.5, .85, smooth(seg(t, .6, 1))), pt = mix(-.05, -.12, seg(t, .6, 1)); if (t < .35) await tour.mid('balcony', 'window', seg(t, 0, .35), y, pt); else await tour.mid('window', 'living', smooth(seg(t, .35, .7)), y, pt); } busy = false; }
+  async function enter() { if (inside || !tour) return; inside = true; while (busy) await new Promise((r) => setTimeout(r, 20)); await tour.view('living', .85, -.12, 'eve'); body.classList.add('inside'); fr.style.pointerEvents = 'auto'; const d = fr.contentDocument; d.body.classList.remove('walk'); for (const b of d.querySelectorAll('#rooms button')) b.toggleAttribute('data-on', b.dataset.k === 'living'); doc.style.overflow = 'hidden'; }
+  function leave() { inside = false; body.classList.remove('inside'); fr.style.pointerEvents = 'none'; fr.contentDocument.body.classList.add('walk'); doc.style.overflow = ''; scrollTo({ top: at(.61), behavior: 'instant' }); }
+  $('#out').onclick = leave;
+  const max = () => doc.scrollHeight - innerHeight, at = (p) => p * max(), wake = () => { raf || (raf = requestAnimationFrame(tick)); };
+  const bind = (n, id) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, T[id]); };
+
+  function draw(p) {
+    let A = 'site', B = SEQ[0][0], f = 0, z = 0, cx = .5, cy = .5, zoom = 1, hm = 0; const n = SEQ.length - 1;
+    if (p < .16) { f = smooth(seg(p, .08, .16)); zoom = 1 + .22 * smooth(seg(p, 0, .16)) * (1 - f); }
+    else if (p < .46) { const q = seg(p, .16, .46) * n, i = Math.min(n - 1, Math.floor(q)); A = SEQ[i][0]; B = SEQ[i + 1][0]; f = -1; z = mix(SEQ[i][1] - 3.2, SEQ[i + 1][1] + 3.4, q - i); }
+    else if (p < .58) { A = SEQ[n][0]; B = 'done'; f = -1; z = mix(-9, 46, smooth(seg(p, .46, .58))); }
+    else { A = B = 'done'; const q = seg(p, .64, .82), e = q * q * (3 - 2 * q); zoom = Math.exp(Math.log(12) * e); const k = (1 - 1 / zoom) / (1 - 1 / 12); cx = mix(.5, W[0], k); cy = mix(.5, W[1], k); hm = seg(zoom, 1.5, 2.6); }
+    bind(0, A); bind(1, B); bind(2, 'close'); const vw = cover[0] / zoom, vh = cover[1] / zoom; cx = clamp(cx, vw / 2, 1 - vw / 2); cy = clamp(cy, vh / 2, 1 - vh / 2);
+    gl.uniform4f(U.v, cx, cy, vw, vh); gl.uniform4f(U.h, ...HI); gl.uniform1f(U.z, z); gl.uniform1f(U.f, f); gl.uniform1f(U.hm, hm); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    for (const [e, a, b] of caps) e.style.opacity = Math.min(seg(p, a, a + .02), 1 - seg(p, b, b + .02));
+    const fl = clamp(Math.floor((z - 3.8) / 2.87 + .35), 0, 10); $('#floor b').textContent = fl < 1 ? 'מתחילים לעלות' : 'קומה ' + fl;
+    $('#hint').style.opacity = 1 - seg(p, .01, .04); $('#note').textContent = p < .1 ? 'צילום מהשטח' : 'הדמיה להמחשה בלבד';
+    const o = tour ? seg(p, .745, .79) : 0; fr.style.opacity = o; fr.style.visibility = o > 0 ? 'visible' : 'hidden';
+    if (o > 0 && !inside) walk(seg(p, .77, .97)); if (p > .985) enter();
+  }
+  function tick() { raf = 0; if (inside) return; const p = clamp(scrollY / max()), d = p - cur; cur = Math.abs(d) < .0004 ? p : cur + d * .16; if (p > .2) openTour(); if (!tour && cur > .74) cur = .74; draw(cur); if (cur !== p) wake(); }
+  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', fit); fit(); body.classList.add('ready');
+  window.__swipe = { at, state: () => ({ cur, tour: !!tour, inside, err: gl.getError() }) };
+})().catch((e) => { console.error(e); document.querySelector('#load').textContent = 'משהו נתקע בטעינה. פתחו את הקובץ שוב.'; });
+</script>
+</body>
+</html>
