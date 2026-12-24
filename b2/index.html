@@ -4,104 +4,166 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>בניין B2: מהשלד עד הסלון (ניסיון)</title>
-<meta property="og:title" content="מהשלד עד הסלון">
+<title>בניין B2: מהיסודות עד הסלון (ניסיון)</title>
+<meta property="og:title" content="מהיסודות עד הסלון">
 <meta property="og:description" content="הדמיה להמחשה בלבד">
 <style>
 * { box-sizing: border-box; margin: 0; }
-html { background: #1a1412; color: #fff; font: 400 16px/1.4 Heebo, "Segoe UI", system-ui, sans-serif; overscroll-behavior: none; scrollbar-width: none; }
-#track { height: 1100vh; height: 1100lvh; }
-#c, #tour { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; border: 0; display: block; }
-#c { pointer-events: none; }
-#tour { height: 100%; opacity: 0; visibility: hidden; pointer-events: none; }
-.shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(#1008 0, #1000 26%, #1000 66%, #100a 100%); }
-#cap { position: fixed; inset-inline: 24px; inset-block-start: max(28px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 1px 14px #000a; }
+html { --bg: #1d1a19; --amber: #ffb27a; background: var(--bg); color: #fff; font: 400 16px/1.4 Heebo, "Segoe UI", system-ui, sans-serif; overscroll-behavior: none; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+body.lock { overflow: hidden; touch-action: none; }
+#track { height: 340vh; height: 340lvh; }
+#c, #tour, #ui { position: fixed; inset-block-start: 0; inset-inline: 0; width: 100%; height: 100vh; height: 100svh; border: 0; display: block; }
+#c { height: 100lvh; } /* גבהים קבועים: שורת הכתובת שנעלמת בגלילה לא מזיזה ולא מחשבת כלום מחדש */
+.zoom #tour, .inside #tour { height: 100dvh; }
+#c, #ui { pointer-events: none; }
+#tour { opacity: 0; pointer-events: none; }
+#cap { position: absolute; inset-inline: 22px; inset-block-start: max(26px, env(safe-area-inset-top)); text-shadow: 0 1px 16px #0009; }
 #cap div { position: absolute; inset-inline: 0; opacity: 0; }
-#cap b { display: block; font-size: clamp(30px, 8.6vw, 46px); font-weight: 600; line-height: 1.12; text-wrap: balance; }
-#cap span { display: block; margin-top: 8px; font-size: 17px; }
-#hint { position: fixed; inset-inline: 0; inset-block-end: calc(max(20px, env(safe-area-inset-bottom)) + 44px); text-align: center; font-weight: 600; font-size: 18px; pointer-events: none; text-shadow: 0 1px 10px #000c; }
-#hint i { display: block; width: 26px; height: 42px; margin: 0 auto 10px; border: 2px solid #fff; border-radius: 14px; }
-#hint i::after { content: ""; display: block; width: 4px; height: 9px; border-radius: 2px; background: #ffb27a; margin: 22px auto 0; animation: up 1.5s infinite; }
+#cap b { display: block; font-size: clamp(28px, 8.4vw, 44px); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+#cap span { display: block; margin-top: 6px; font-size: 17px; }
+#panel { position: absolute; inset-inline: 0; inset-block-end: 0; height: 158px; padding: 0 16px max(10px, env(safe-area-inset-bottom)); }
+#hint, #pick { position: absolute; inset-inline: 16px; inset-block-start: 0; }
+#hint { text-align: center; font-weight: 600; font-size: 18px; padding-top: 18px; }
+#hint i { display: block; width: 26px; height: 42px; margin: 0 auto 8px; border: 2px solid #fff; border-radius: 14px; }
+#hint i::after { content: ""; display: block; width: 4px; height: 9px; border-radius: 2px; background: var(--amber); margin: 22px auto 0; animation: up 1.5s infinite; }
 @keyframes up { 60%, 100% { transform: translateY(-16px); opacity: 0; } }
-#note { position: fixed; inset-inline: 0; inset-block-end: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 13px; pointer-events: none; text-shadow: 0 1px 6px #000c; }
-#out { position: fixed; inset-inline-start: 16px; inset-block-start: calc(max(16px, env(safe-area-inset-top)) + 66px); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #ffb27a; color: #2a1a0c; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; display: none; }
+#pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 440px; margin-inline: auto; opacity: 0; }
+.floors #pick { pointer-events: auto; }
+#pick button { height: 52px; border: 0; border-radius: 14px; background: #ffffff14; color: #ffffff73; transition: background .3s, color .3s; font: 600 21px/1 Heebo, "Segoe UI", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+#pick button[data-up] { background: #ffffff29; color: #fff; }
+#pick button:active, #pick button[data-on] { background: var(--amber); color: #2a1a0c; }
+#pick button:focus-visible, #out:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#tags i { position: absolute; left: 0; top: 0; font: 600 13px/1 Heebo, "Segoe UI", system-ui, sans-serif; opacity: 0; text-shadow: 0 0 5px #000, 0 0 2px #000; transition: opacity .25s, color .2s; }
+.floors #tags i { opacity: 1; } #tags i[data-on] { color: var(--amber); }
+#note { position: absolute; inset-inline: 0; inset-block-end: max(9px, env(safe-area-inset-bottom)); text-align: center; font-size: 13px; }
+#wait { position: absolute; inset-inline: 0; inset-block-start: 45%; text-align: center; font-weight: 600; font-size: 18px; opacity: 0; transition: opacity .3s; text-shadow: 0 1px 12px #000; }
+.wait #wait { opacity: 1; }
+#out { position: fixed; inset-inline-start: 16px; inset-block-start: calc(max(16px, env(safe-area-inset-top)) + 66px); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--amber); color: #2a1a0c; font: 600 15px/1 Heebo, "Segoe UI", system-ui, sans-serif; cursor: pointer; display: none; }
 .inside #out { display: block; }
-.inside #note, .inside .shade { display: none; }
-#load { position: fixed; inset: 0; display: grid; place-content: center; background: #1a1412; transition: opacity .5s, visibility .5s; }
+.inside #ui, .zoom #ui > :not(#wait) { visibility: hidden; }
+.zoom #tags i, .inside #tags i { opacity: 0; visibility: hidden; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; background: var(--bg); transition: opacity .5s, visibility .5s; }
 .ready #load { opacity: 0; visibility: hidden; }
 /* במחשב: עמודה בצורת טלפון באמצע המסך */
-@media (min-aspect-ratio: 3/4) { #c, #tour, .shade { inset-inline: calc(50% - 28.125vh) auto; width: 56.25vh; } #cap { inset-inline: calc(50% - 28.125vh + 24px); } #out { inset-inline-start: calc(50% - 28.125vh + 16px); } }
+@media (min-aspect-ratio: 3/4) { #c, #tour, #ui { inset-inline: calc(50% - 28.125vh) auto; width: 56.25vh; } #out { inset-inline-start: calc(50% - 28.125vh + 16px); } #cap b { font-size: 34px; } }
 @media (prefers-reduced-motion: reduce) { #hint i::after { animation: none; } }
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="בניין B2 נבנה קומה אחרי קומה, ואז המצלמה נכנסת לדירת סטודיו"></canvas>
+<canvas id="c" role="img" aria-label="בניין B2 נבנה קומה אחרי קומה, ובסוף בוחרים קומה ונכנסים לדירת סטודיו"></canvas>
 <iframe id="tour" title="סיור בדירת הסטודיו" tabindex="-1"></iframe>
-<div class="shade"></div>
-<div id="cap" aria-live="polite">
-  <div data-r="-1,.07"><b>ככה B2 נראה היום</b><span>צילום מאתר הבנייה, נובמבר 2026</span></div>
-  <div data-r=".17,.44" id="floor"><b></b><span>10 קומות מגורים, 160 דירות</span></div>
-  <div data-r=".57,.66"><b>וככה הוא אמור להיראות</b><span>צפי מסירה: תחילת 2028</span></div>
-</div>
-<div id="hint"><i></i>החליקו למעלה</div>
-<p id="note"></p>
-<button id="out">חזרה לבניין</button>
 <div id="track"></div>
+<div id="ui">
+  <div id="cap">
+    <div data-r="-1,.05"><b>בניין B2 מתחיל כאן</b><span>10 קומות מגורים, 160 דירות</span></div>
+    <div data-r=".09,.55" id="floor"><b></b></div>
+    <div data-r=".7,.8"><b>וככה הוא אמור להיראות</b><span>צפי מסירה: תחילת 2028</span></div>
+    <div data-r=".9,2"><b>לאיזו קומה נכנסים?</b><span>בחרו מספר, או געו בקומה על הבניין</span></div>
+  </div>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="panel"><div id="hint"><i></i>החליקו למעלה</div><div id="pick" role="group" aria-label="בחירת קומה"></div><p id="note">הדמיה להמחשה בלבד</p></div>
+  <p id="wait" role="status">עוד רגע נכנסים</p>
+</div>
+<button id="out">לבחור קומה אחרת</button>
 <div id="load">טוען</div>
-<script>window.SEQ=[["s-1",3.6],["s1",6.7],["s3",12.4],["s5",18.2],["s6",21],["s8",26.8],["s10",32.5]];window.HI=[.1968,.4622,.3241,.3242];window.WIN=[.2911,.6227];</script>
-<script>// גרסת ניסיון: מחליקים, הבניין נבנה, והמצלמה נכנסת לסיור הקיים בסטודיו
+<script>window.SEQ=[["s-2",3],["s-1",5],["s0",7.9],["s1",10.77],["s2",13.64],["s3",16.51],["s4",19.38],["s5",22.25],["s6",25.12],["s7",27.99],["s8",30.86],["s9",33.73],["s10",35.8]];window.LOAD=[880,360,104,112];window.LOADX=932;</script>
+<script>// מחליקים, B2 נבנה בתוך הרחוב האמיתי, ובסוף בוחרים קומה והמצלמה נכנסת לסיור הקיים בסטודיו
 (async () => {
-  const $ = (s) => document.querySelector(s), doc = document.documentElement, body = document.body, cv = $('#c'), fr = $('#tour');
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false }); if (!gl) { $('#load').textContent = 'הדפדפן הזה לא תומך בתלת ממד. נסו דפדפן אחר.'; return; }
-  const SEQ = window.SEQ; // שמות תמונות השלד, ולכל אחת גובה הבנייה במטרים
+  const $ = (s) => document.querySelector(s), doc = document.documentElement, body = document.body, cv = $('#c'), fr = $('#tour'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) { $('#load').textContent = 'הדפדפן הזה לא תומך בתלת ממד. נסו דפדפן אחר.'; return; }
+  const SEQ = window.SEQ, N = SEQ.length - 1; // שלבי הבנייה: [שם תמונה, גובה הבנייה במטרים]
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (p, a, b) => clamp((p - a) / (b - a)), smooth = (x) => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 s; void main(){ s=p*.5+.5; s.y=1.-s.y; gl_Position=vec4(p,0,1); }'));
-  // z = הגובה על חזית הבניין בכל פיקסל, לפי זווית המצלמה של ההדמיה. ככה הקומות נחשפות לפי גובה אמיתי ולא בקו ישר על המסך
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 s; uniform sampler2D A,B,H; uniform vec4 v; uniform vec4 h; uniform float z,f,hm;
-    void main(){ vec2 q=v.xy+(s-.5)*v.zw; vec2 px=vec2(629.+q.x*675.,q.y*1200.); float u=(px.x-800.)/1099., a=(10.8-36.3*u)/(.778+.628*u), b=(36.3*u-10.8)/(.628-.778*u), d=a>0.?36.3+.628*a:36.3+.778*b; float hz=7.77+(800.-px.y)/1099.*d;
-    float k=f<0.?1.-smoothstep(z-.5,z+.5,hz):f; vec3 c=mix(texture2D(A,q).rgb,texture2D(B,q).rgb,k); vec2 hq=(q-h.xy)/h.zw; if(hm>0.){ vec2 e=smoothstep(vec2(0.),vec2(.06),hq)*smoothstep(vec2(0.),vec2(.06),1.-hq); c=mix(c,texture2D(H,hq).rgb,hm*e.x*e.y); } gl_FragColor=vec4(c,1.); }`));
-  gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['A', 'B', 'H', 'v', 'h', 'z', 'f', 'hm'].map((n) => [n, gl.getUniformLocation(pr, n)])); gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform1i(U.H, 2);
+  // הגאומטריה של ההדמיה: מצלמה בגובה 7.77 מ', אופק ב-y=800, מוקד 1099, פינת הבניין ב-(10.8, 36.3). יחידות: פיקסלים של ההדמיה ברוחב 1600
+  const px = (s, t, z) => { const x = 10.8 - .778 * s + .628 * t, y = 36.3 + .628 * s + .778 * t; return [800 + x / y * 1099, 800 - (z - 7.77) / y * 1099]; }, FZ = (f) => 3.6 + 2.87 * (f - 1);
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 s; void main(){ s=p*.5+.5; s.y=1.-s.y; gl_Position=vec4(p,0,1); }'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 s; uniform sampler2D A,B,C,L,H; uniform vec4 v,lb; uniform vec3 g; uniform vec2 ld; uniform float z,f,ck,hm;
+    void main(){ vec2 q=v.xy+(s-.5)*v.zw, t=(q-vec2(150.,-320.))/vec2(1300.,1520.);
+      float x0=10.8,y0=36.3; if(q.x>528.&&q.x<742.){ x0=13.69; y0=39.88; }
+      float u=(q.x-800.)/1099., a=(x0-y0*u)/(.778+.628*u), b=(y0*u-x0)/(.628-.778*u), d=a>0.?y0+.628*a:y0+.778*b, hz=7.77+(800.-q.y)/1099.*d;
+      float k=f<0.?1.-smoothstep(z-1.1,z+1.1,hz):f; vec3 c=mix(texture2D(A,t).rgb,texture2D(B,t).rgb,k);
+      if(ck>0.){ vec2 lq=(q-lb.xy-vec2(0.,ld.y))/lb.zw; if(q.y>26.&&q.y<lb.y+ld.y+13.) c=mix(c,vec3(.13),(1.-smoothstep(.3,.5+v.z/780.,abs(q.x-ld.x)))*.85*ck); if(lq.x>0.&&lq.x<1.&&lq.y>0.&&lq.y<1.){ vec4 l=texture2D(L,lq); c=c*(1.-l.a*ck)+l.rgb*ck; } vec4 r=texture2D(C,t); c=c*(1.-r.a*ck)+r.rgb*ck; }
+      if(hm>0.){ vec2 h=(q-vec2(735.,180.))/vec2(180.,780.), e=smoothstep(vec2(0.),vec2(.08,.02),h)*smoothstep(vec2(0.),vec2(.08,.02),1.-h); c=mix(c,texture2D(H,h).rgb,hm*e.x*e.y); }
+      if(g.z>0.){ float i=smoothstep(g.x-.06,g.x+.06,hz)*(1.-smoothstep(g.y-.06,g.y+.06,hz))*step(326.,q.x)*step(q.x,1286.); c=mix(c*(1.-.45*g.z),c*(1.+.22*g.z)+vec3(.07,.035,0.)*g.z,i); }
+      c=mix(c,vec3(.1137,.102,.098),smoothstep(1120.,1196.,q.y)); gl_FragColor=vec4(c,1.); }`));
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = Object.fromEntries(['A', 'B', 'C', 'L', 'H', 'v', 'lb', 'g', 'ld', 'z', 'f', 'ck', 'hm'].map((n) => [n, gl.getUniformLocation(pr, n)])); ['A', 'B', 'C', 'L', 'H'].forEach((n, i) => gl.uniform1i(U[n], i)); gl.uniform4f(U.lb, ...window.LOAD);
   // בקובץ אחד התמונות בתוך הדף. בקישור הן קבצים מוצפנים, והמפתח מגיע מהכתובת אחרי #k= ולא נשלח לשרת
   const enc = doc.hasAttribute('data-enc'), key = enc && await (async () => { const m = location.hash.match(/k=([\w-]{22})/); return m ? crypto.subtle.importKey('raw', Uint8Array.from(atob(m[1].replaceAll('-', '+').replaceAll('_', '/') + '=='), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']) : null; })();
   if (enc && !key) { $('#load').textContent = 'הקישור לא שלם. בקשו ממי ששלח לכם את הקישור המלא.'; return; }
   const bin = async (id) => { for (let i = 0; ; i++) try { const r = await fetch('img/' + id + '.bin'); if (!r.ok) throw new Error(id + ' ' + r.status); const b = await r.arrayBuffer(); return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); } catch (x) { if (i >= 3) throw x; await new Promise((r) => setTimeout(r, 400 * 2 ** i)); } };
-  const raw = {}, T = {}; if (enc) for (const id of ['site', ...SEQ.map((s) => s[0]), 'done', 'close']) (raw[id] = bin(id)).catch(() => {});
-  const load = async (id) => { const im = new Image(), src = enc ? URL.createObjectURL(new Blob([await raw[id]], { type: 'image/webp' })) : document.getElementById('p-' + id).textContent; im.src = src; await im.decode(); if (enc) URL.revokeObjectURL(src); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x); T[id] = t; };
-  for (const id of ['site', ...SEQ.map((s) => s[0]), 'done', 'close']) await load(id);
+  const raw = {}, T = {}, pic = (id) => raw[id] ||= enc ? bin(id).then((b) => new Blob([b], { type: 'image/webp' })) : Promise.resolve(new Blob([Uint8Array.from(atob(document.getElementById('p-' + id).textContent), (c) => c.charCodeAt(0))], { type: 'image/webp' }));
+  // הפענוח קורה מחוץ לתהליך הראשי, כדי שהגלילה לא תיתקע
+  async function load(id) { if (T[id]) return; const b = await pic(id), im = await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }).catch(() => createImageBitmap(b)); if (T[id]) return; const t = gl.createTexture(), al = id === 'crane' || id === 'load'; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, al ? gl.RGBA : gl.RGB, al ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, im); for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x); im.close(); T[id] = t; }
+  const ORDER = ['crane', 'load', ...SEQ.map((s) => s[0]), 'done', 'eve', 'close'], frame = () => new Promise((r) => requestAnimationFrame(r)), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (enc) ORDER.forEach((id, i) => setTimeout(() => pic(id).catch(() => {}), i < 5 ? 0 : 60 * i));
 
-  const HI = window.HI, W = window.WIN; // אזור התמונה החדה, ומרכז החלון שנכנסים בו (יחידות 0 עד 1)
-  const caps = [...document.querySelectorAll('#cap div')].map((e) => [e, ...e.dataset.r.split(',').map(Number)]);
-  let w = 0, hgt = 0, cover = [1, 1]; const fit = () => { const d = Math.min(devicePixelRatio, 2); w = cv.clientWidth; hgt = cv.clientHeight; cv.width = w * d; cv.height = hgt * d; gl.viewport(0, 0, cv.width, cv.height); const r = w / hgt / (9 / 16); cover = r > 1 ? [1, 1 / r] : [r, 1]; raf || (raf = requestAnimationFrame(tick)); };
-  let raf = 0, cur = 0, tour = null, asked = false, busy = false, want = null, inside = false;
-  async function openTour() { if (asked) return; asked = true; if (enc) fr.src = '../index.html#k=' + new TextDecoder().decode(await bin('tour')); else fr.srcdoc = document.getElementById('t-tour').textContent.replaceAll('<\\/script', '</script'); const n = setInterval(() => { const x = fr.contentWindow; if (!x?.__tour || !x.document.body.classList.contains('ready')) return; clearInterval(n); const d = x.document, s = d.createElement('style'); s.textContent = 'body>:not(#view){transition:opacity .5s} body.walk>:not(#view):not(script){opacity:0!important}'; d.head.append(s); d.body.classList.add('walk'); const b = d.querySelector('#light'); x.__tour.view('balcony', -1.5, -.05, 'eve').then(() => { b.setAttribute('aria-pressed', 'true'); b.textContent = 'לעבור ליום'; tour = x.__tour; wake(); if (enc) (async () => { for (const k of ['window', 'living', 'kitchen', 'bed', 'seat']) await Promise.all(['px', 'nx', 'py', 'ny', 'pz', 'nz'].map((q) => x.fetch(`img/${k}_${q}_eve.bin`).then((r) => r.arrayBuffer()).catch(() => {}))); })(); }); }, 80); }
-  // הליכה פנימה: מרפסת, חלון, סלון. קריאה אחת בכל רגע, והאחרונה מנצחת
-  async function walk(q) { want = q; if (busy || !tour) return; busy = true; while (want !== null) { const t = want; want = null; const y = mix(-1.5, .85, smooth(seg(t, .6, 1))), pt = mix(-.05, -.12, seg(t, .6, 1)); if (t < .35) await tour.mid('balcony', 'window', seg(t, 0, .35), y, pt); else await tour.mid('window', 'living', smooth(seg(t, .35, .7)), y, pt); } busy = false; }
-  async function enter() { if (inside || !tour) return; inside = true; while (busy) await new Promise((r) => setTimeout(r, 20)); await tour.view('living', .85, -.12, 'eve'); body.classList.add('inside'); fr.style.pointerEvents = 'auto'; const d = fr.contentDocument; d.body.classList.remove('walk'); for (const b of d.querySelectorAll('#rooms button')) b.toggleAttribute('data-on', b.dataset.k === 'living'); doc.style.overflow = 'hidden'; }
-  function leave() { inside = false; body.classList.remove('inside'); fr.style.pointerEvents = 'none'; fr.contentDocument.body.classList.add('walk'); doc.style.overflow = ''; scrollTo({ top: at(.61), behavior: 'instant' }); }
-  $('#out').onclick = leave;
+  const G0 = .05, G1 = .6, F1 = .74, E0 = .8, E1 = .92; // גלילה: בנייה, גמר, שקיעה, בחירת קומה
+  const caps = [...document.querySelectorAll('#cap div')].map((e) => [e, ...e.dataset.r.split(',').map(Number)]), PH = 158, VW = [1190, 1062], tags = [], btn = [];
+  for (let f = 1; f <= 10; f++) { const t = document.createElement('i'); t.textContent = f; $('#tags').append(t); tags.push(t); const b = document.createElement('button'); b.textContent = f; b.setAttribute('aria-label', 'קומה ' + f); b.onclick = () => enter(f); $('#pick').append(b); btn.push(b); }
+  let w = 0, h = 0, H = 0, raf = 0, cur = 0, last = 0, ready = 0, mode = 'scroll', sel = 0, glow = 0, zoom = 0, tour = null, primed = false, moved = 0, low = 0, lastFloor = '';
+  const fit = () => { const d = Math.min(devicePixelRatio, 2), a = cv.clientWidth, b = cv.clientHeight, c = $('#ui').clientHeight; if (a === w && b === H && c === h) return; w = a; H = b; h = c; cv.width = w * d; cv.height = H * d; gl.viewport(0, 0, cv.width, cv.height); wake(); };
   const max = () => doc.scrollHeight - innerHeight, at = (p) => p * max(), wake = () => { raf || (raf = requestAnimationFrame(tick)); };
-  const bind = (n, id) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, T[id]); };
+  const bind = (n, id) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, T[id] || null); }, set = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style[k] = v; } };
+  // מרכז התצוגה ורוחבה, ביחידות של ההדמיה. תחתית התמונה יושבת על הפאנל
+  const view = (p) => { const vw = Math.max(mix(VW[0], VW[1], smooth(seg(p, 0, .85))), VW[1]), k = vw / w; return [mix(800, 818, seg(p, 0, .85)), 1200 - (h - PH + 6 - H / 2) * k, vw]; }, at2 = (v, x, y) => [(x - v[0]) / v[2] * w + w / 2, (y - v[1]) / v[2] * w + H / 2];
+  const win = (f) => [825.5, 800 - (FZ(f) + .62 - 7.77) / 44.2 * 1099];
 
   function draw(p) {
-    let A = 'site', B = SEQ[0][0], f = 0, z = 0, cx = .5, cy = .5, zoom = 1, hm = 0; const n = SEQ.length - 1;
-    if (p < .16) { f = smooth(seg(p, .08, .16)); zoom = 1 + .22 * smooth(seg(p, 0, .16)) * (1 - f); }
-    else if (p < .46) { const q = seg(p, .16, .46) * n, i = Math.min(n - 1, Math.floor(q)); A = SEQ[i][0]; B = SEQ[i + 1][0]; f = -1; z = mix(SEQ[i][1] - 3.2, SEQ[i + 1][1] + 3.4, q - i); }
-    else if (p < .58) { A = SEQ[n][0]; B = 'done'; f = -1; z = mix(-9, 46, smooth(seg(p, .46, .58))); }
-    else { A = B = 'done'; const q = seg(p, .64, .82), e = q * q * (3 - 2 * q); zoom = Math.exp(Math.log(12) * e); const k = (1 - 1 / zoom) / (1 - 1 / 12); cx = mix(.5, W[0], k); cy = mix(.5, W[1], k); hm = seg(zoom, 1.5, 2.6); }
-    bind(0, A); bind(1, B); bind(2, 'close'); const vw = cover[0] / zoom, vh = cover[1] / zoom; cx = clamp(cx, vw / 2, 1 - vw / 2); cy = clamp(cy, vh / 2, 1 - vh / 2);
-    gl.uniform4f(U.v, cx, cy, vw, vh); gl.uniform4f(U.h, ...HI); gl.uniform1f(U.z, z); gl.uniform1f(U.f, f); gl.uniform1f(U.hm, hm); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    for (const [e, a, b] of caps) e.style.opacity = Math.min(seg(p, a, a + .02), 1 - seg(p, b, b + .02));
-    const fl = clamp(Math.floor((z - 3.8) / 2.87 + .35), 0, 10); $('#floor b').textContent = fl < 1 ? 'מתחילים לעלות' : 'קומה ' + fl;
-    $('#hint').style.opacity = 1 - seg(p, .01, .04); $('#note').textContent = p < .1 ? 'צילום מהשטח' : 'הדמיה להמחשה בלבד';
-    const o = tour ? seg(p, .745, .79) : 0; fr.style.opacity = o; fr.style.visibility = o > 0 ? 'visible' : 'hidden';
-    if (o > 0 && !inside) walk(seg(p, .77, .97)); if (p > .985) enter();
+    let A = SEQ[0][0], B = A, f = 0, z = 0, ck = 1, top = SEQ[0][1];
+    if (p < G1) { const q = seg(p, G0, G1) * N, i = Math.min(N - 1, Math.floor(q)), r = q - i; A = SEQ[i][0]; B = SEQ[i + 1][0]; f = -1; z = mix(i > 4 ? SEQ[i][1] - 14 : -9, SEQ[i + 1][1] + 2, r); top = mix(SEQ[i][1], SEQ[i + 1][1], smooth(r)); }
+    else if (p < F1) { A = SEQ[N][0]; B = 'done'; f = -1; const r = seg(p, G1, F1); z = mix(-16, 40, smooth(r)); ck = 1 - seg(r, .1, .6); top = SEQ[N][1]; }
+    else { A = 'done'; B = 'eve'; f = smooth(seg(p, E0, E1)); ck = 0; }
+    let [cx, cy, vw] = view(p), hm = 0; if (zoom > 0) { const [tx, ty] = win(sel), Z = vw / 46, m = Math.exp(Math.log(Z) * zoom), k = (1 - 1 / m) / (1 - 1 / Z); cx = mix(cx, tx, k); cy = mix(cy, ty, k); vw /= m; hm = seg(m, 1.6, 3); }
+    bind(0, A); bind(1, B); bind(2, 'crane'); bind(3, 'load'); bind(4, 'close');
+    gl.uniform4f(U.v, cx, cy, vw, vw * H / w); gl.uniform1f(U.z, z); gl.uniform1f(U.f, f); gl.uniform1f(U.ck, ck); gl.uniform1f(U.hm, hm); gl.uniform3f(U.g, FZ(sel || 1), FZ(sel || 1) + 2.87, glow * (1 - seg(zoom, .25, .7)));
+    const lz = Math.min(top + 5 + 1.4 * Math.sin(p * 34), 38); gl.uniform2f(U.ld, window.LOADX, -(lz - 24) / 52.1 * 1099); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (mode !== 'scroll') return;
+    for (const [e, a, b] of caps) set(e, 'opacity', Math.min(seg(p, a, a + .025), 1 - seg(p, b, b + .025)).toFixed(2));
+    const fl = clamp(Math.floor((top - 6.4) / 2.87), 0, 10), tx = fl < 1 ? 'היסודות' : 'קומה ' + fl; if (tx !== lastFloor) $('#floor b').textContent = lastFloor = tx; set($('#hint'), 'opacity', (1 - seg(p, .02, .07)).toFixed(2));
+    set($('#pick'), 'opacity', seg(p, .07, .1).toFixed(2)); btn.forEach((b, i) => { const u = i < (p < G1 ? fl : 10); if (b._u !== u) b.toggleAttribute('data-up', b._u = u); }); const on = p > .915; if (primed) set(fr, 'opacity', on ? '0.002' : '0'); body.classList.toggle('floors', on); $('#pick').inert = !on; if (on) { const v = view(p); tags.forEach((t, i) => { const [x, y] = at2(v, ...px(0, 17.5, FZ(i + 1) + 1.3)); set(t, 'transform', `translate(${(x + 5).toFixed(1)}px,${(y - 6).toFixed(1)}px)`); }); }
   }
-  function tick() { raf = 0; if (inside) return; const p = clamp(scrollY / max()), d = p - cur; cur = Math.abs(d) < .0004 ? p : cur + d * .16; if (p > .2) openTour(); if (!tour && cur > .74) cur = .74; draw(cur); if (cur !== p) wake(); }
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', fit); fit(); body.classList.add('ready');
-  window.__swipe = { at, state: () => ({ cur, tour: !!tour, inside, err: gl.getError() }) };
-})().catch((e) => { console.error(e); document.querySelector('#load').textContent = 'משהו נתקע בטעינה. פתחו את הקובץ שוב.'; });
+  function tick(t) {
+    raf = 0; const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t; if (mode === 'inside') return;
+    if (mode === 'scroll') { const lim = ready >= ORDER.length ? 1 : clamp(G0 + (ready - 4) / N * (G1 - G0), 0, G1 - .001), p = clamp(scrollY / max(), low, lim), d = p - cur; cur = Math.abs(d) < .0004 ? p : cur + clamp(d * (1 - Math.exp(-dt * (calm ? 40 : 10))), -.6 * dt, .42 * dt); // תקרת מהירות: גם החלקה חזקה אחת מראה את כל הבנייה, ולא קופצת לסוף
+      if (cur !== p) { moved = t; wake(); } else last = 0; }
+    draw(cur);
+  }
+  addEventListener('scroll', () => { moved = performance.now(); wake(); }, { passive: true }); addEventListener('resize', fit);
+
+  // הסיור נטען ברקע, צעד אחר צעד, ורק ברגעים שהמסך עומד
+  const idle = async (ms = 1600) => { while (mode === 'scroll' && cur < .9 && performance.now() - moved < ms) await sleep(90); await frame(); }, STOPS = ['balcony', 'window'], LOOK = [-1.5, -.05], END = [-1.5, -.09];
+  async function openTour() {
+    if (enc) { pic('tour').catch(() => {}); for (const u of ['tour.html', ...STOPS.flatMap((k) => ['px', 'nx', 'py', 'ny', 'pz', 'nz'].map((q) => `../img/${k}_${q}_eve.bin`))]) await fetch(u).then((r) => r.arrayBuffer()).catch(() => {}); } // רק הורדה, בלי עומס על המסך
+    await idle(4000); if (enc) fr.src = 'tour.html#k=' + new TextDecoder().decode(await (await pic('tour')).arrayBuffer()); else fr.srcdoc = document.getElementById('t-tour').textContent.replaceAll('<\\/script', '</script').replace('<head>', `<head><script>window.START=['balcony',${LOOK},'eve']<\/script>`);
+    let x; while (!((x = fr.contentWindow)?.__tour && x.document.body.classList.contains('ready'))) await sleep(80);
+    const d = x.document, s = d.createElement('style'); s.textContent = 'body>:not(#view){transition:opacity .5s} body.walk>:not(#view):not(script){opacity:0!important}'; d.head.append(s); d.body.classList.add('walk'); tour = x.__tour;
+    for (const k of STOPS) { await idle(); await tour.prime(k); } primed = true; await sleep(300); if (mode === 'scroll') await tour.prime('living');
+  }
+  const anim = (ms, fn) => new Promise((done) => { const t0 = performance.now(); (function go(t) { const q = clamp((t - t0) / ms); fn(q); q < 1 ? requestAnimationFrame(go) : done(); })(t0); }), io = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+  async function enter(f) {
+    if (mode !== 'scroll' || cur < .9) return; mode = 'zoom'; sel = f; body.classList.add('lock'); btn[f - 1].setAttribute('data-on', ''); tags[f - 1].setAttribute('data-on', '');
+    await anim(420, (q) => { glow = smooth(q); draw(cur); }); body.classList.add('zoom');
+    const slow = setTimeout(() => primed || body.classList.add('wait'), 900); if (!primed) { await anim(700, (q) => { zoom = .3 * io(q); draw(cur); }); while (!primed) await sleep(60); } clearTimeout(slow); body.classList.remove('wait');
+    const z0 = zoom; let flying = null; const c = fr.contentDocument, h1 = c.querySelector('h1'); h1.textContent = 'סטודיו G2.1, קומה ' + f;
+    await anim(calm ? 500 : 1700, (q) => { zoom = mix(z0, 1, io(q)); draw(cur); const o = seg(zoom, .72, .97); set(fr, 'opacity', o.toFixed(3)); if (q > .62 && !flying) flying = tour.fly(STOPS, [LOOK[0], END[0]], [LOOK[1], END[1]], calm ? .6 : 2.8); });
+    set(fr, 'opacity', '1'); await flying; mode = 'inside'; // ההליכה נגמרה
+    body.classList.remove('zoom'); body.classList.add('inside'); fr.style.pointerEvents = 'auto'; c.body.classList.remove('walk');
+    setTimeout(() => { if (mode === 'inside') for (const [id] of SEQ) if (T[id]) { gl.deleteTexture(T[id]); delete T[id]; } }, 1500); // בתוך הדירה מפנים זיכרון, ומחזירים כשיוצאים
+  }
+  async function leave() {
+    if (mode !== 'inside') return; mode = 'zoom'; primed = false; body.classList.remove('inside'); body.classList.add('zoom'); fr.style.pointerEvents = 'none'; fr.contentDocument.body.classList.add('walk'); cur = 1; scrollTo({ top: at(1), behavior: 'instant' });
+    await anim(calm ? 300 : 900, (q) => { zoom = 1 - io(q); glow = 1 - q; draw(1); set(fr, 'opacity', (1 - seg(q, 0, .35)).toFixed(3)); }); zoom = glow = 0; btn[sel - 1].removeAttribute('data-on'); tags[sel - 1].removeAttribute('data-on'); body.classList.remove('zoom', 'lock'); mode = 'scroll'; low = F1; draw(1); wake();
+    await tour.hold(STOPS, ...LOOK, 'eve'); primed = true; for (let i = N; i >= 0; i--) { if (mode !== 'scroll') return; await load(SEQ[i][0]); low = i === N ? G1 : i ? G0 + i / N * (G1 - G0) : 0; wake(); await frame(); }
+  }
+  $('#out').onclick = leave;
+  // נגיעה בבניין עצמו בוחרת את הקומה שמתחת לאצבע
+  $('#track').addEventListener('click', (e) => { if (mode !== 'scroll' || cur < .915) return; const v = view(cur), r = cv.getBoundingClientRect(), x = (e.clientX - r.left - w / 2) / w * v[2] + v[0], y = (e.clientY - r.top - H / 2) / w * v[2] + v[1]; if (x < 326 || x > 1286) return; const mid = x > 528 && x < 742, X0 = mid ? 13.69 : 10.8, Y0 = mid ? 39.88 : 36.3, u = (x - 800) / 1099, a = (X0 - Y0 * u) / (.778 + .628 * u), d = a > 0 ? Y0 + .628 * a : Y0 + .778 * (Y0 * u - X0) / (.628 - .778 * u), f = Math.floor((7.77 + (800 - y) / 1099 * d - FZ(1)) / 2.87) + 1; if (f >= 1 && f <= 10) enter(f); });
+
+  history.scrollRestoration = 'manual'; scrollTo(0, 0); for (const id of ORDER.slice(0, 4)) { await load(id); ready++; } fit(); draw(0); await frame(); body.classList.add('ready'); wake();
+  window.__swipe = { at, enter, debug: (f, q) => { sel = f; glow = 1; zoom = q; draw(cur); }, state: () => ({ cur, ready: ready >= ORDER.length, tour: primed, mode, sel, inside: mode === 'inside', err: gl.getError() }) };
+  (async () => { for (const id of ORDER.slice(4)) { await load(id); ready++; wake(); await frame(); } await openTour(); })().catch((e) => console.error(e));
+})().catch((e) => { console.error(e); document.querySelector('#load').textContent = 'משהו נתקע בטעינה. רעננו את הדף.'; });
 </script>
 </body>
 </html>
